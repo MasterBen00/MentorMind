@@ -1,0 +1,39 @@
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Local databases and runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+
+# Node / frontend
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# IDE and OS local state
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+.idea/workspace.xml
+MentorMind-backend/.idea/
+
+# Nested Git metadata backup created when folding backend into the root repo
+MentorMind-backend/.git.backend-backup/
+
+# Local IDE HTTP scratch files
+MentorMind-backend/test_main.http
