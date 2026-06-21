@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_DB: mentormind
+      POSTGRES_USER: mentormind
+      POSTGRES_PASSWORD: mentormind
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mentormind -d mentormind"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./MentorMind-backend
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql+psycopg://mentormind:mentormind@postgres:5432/mentormind
+      FRONTEND_URL: http://localhost:5173
+      CORS_ORIGINS: '["http://localhost:5173","http://127.0.0.1:5173"]'
+      JWT_SECRET_KEY: change-me-in-production-with-at-least-32-bytes
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: llama3.1
+      OLLAMA_EMBEDDING_MODEL: embeddinggemma
+      EMBEDDING_DIMENSIONS: 384
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  frontend:
+    build:
+      context: ./MentorMind-Web
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000/api/v1
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
